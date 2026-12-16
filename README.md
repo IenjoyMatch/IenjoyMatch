@@ -12,13 +12,13 @@ I'm **IenjoyMatch**. I enjoy turning ideas into visuals, websites, and useful to
 - 🚶 I enjoy city walks and visiting historic sites.
 - 🏓 I play pickleball.
 
-### GitHub Overview
+## GitHub Overview
 
 <a href="https://github.com/IenjoyMatch?tab=overview#user-activity-overview">
   <img src="assets/contribution-world.svg" alt="GitHub contributions in isometric blocks with a language breakdown, activity radar, stars, and forks." width="100%">
 </a>
 
-### ⛏️ Projects
+## Projects
 
 <p>
   <a href="https://ienjoymatch.github.io/"><img src="assets/project-portfolio.svg" alt="Personal Website — Portfolio for visual design and web experiments" width="100%"></a>
@@ -27,11 +27,11 @@ I'm **IenjoyMatch**. I enjoy turning ideas into visuals, websites, and useful to
   <a href="https://github.com/IenjoyMatch/HDR-Screen-Test"><img src="assets/project-hdr.svg" alt="HDR Screen Test — Android app for HDR and SDR display testing" width="100%"></a>
 </p>
 
-### 🗺️ Find me
+## Find me
 
 <p>
   <a href="https://ienjoymatch.github.io/"><img src="assets/link-website.svg" alt="Personal Website" width="178" height="44"></a>
-  <a href="https://space.bilibili.com/274703300"><img src="assets/link-bilibili.svg" alt="Bilibili" width="108" height="44"></a>
-  <a href="https://xhslink.com/o/41Helov2Dxc"><img src="assets/link-xiaohongshu.svg" alt="Xiaohongshu" width="154" height="44"></a>
+  <a href="https://space.bilibili.com/274703300"><img src="assets/link-bilibili.svg" alt="Bilibili · @IenjoyMatch" width="190" height="44"></a>
+  <a href="https://xhslink.com/o/41Helov2Dxc"><img src="assets/link-xiaohongshu.svg" alt="Xiaohongshu · @Horen Chen" width="157" height="44"></a>
   <a href="mailto:2136568281@qq.com"><img src="assets/link-email.svg" alt="Email" width="99" height="44"></a>
 </p>
