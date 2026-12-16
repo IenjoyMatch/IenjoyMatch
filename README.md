@@ -30,7 +30,8 @@ I'm **IenjoyMatch**. I enjoy turning ideas into visuals, websites, and useful to
 ### 🗺️ Find me
 
 <p>
-  <a href="https://space.bilibili.com/274703300"><img src="assets/bilibili.svg" alt="Bilibili" width="36" height="36" align="absmiddle"></a>&nbsp;&nbsp;
-  <a href="https://xhslink.com/o/41Helov2Dxc"><img src="assets/xiaohongshu.svg" alt="Xiaohongshu" width="58" height="36" align="absmiddle"></a>&nbsp;&nbsp;
-  <a href="mailto:2136568281@qq.com"><img src="assets/email.svg" alt="Email" width="36" height="36" align="absmiddle"></a>
+  <a href="https://ienjoymatch.github.io/"><img src="assets/link-website.svg" alt="Personal Website" width="178" height="44"></a>
+  <a href="https://space.bilibili.com/274703300"><img src="assets/link-bilibili.svg" alt="Bilibili" width="108" height="44"></a>
+  <a href="https://xhslink.com/o/41Helov2Dxc"><img src="assets/link-xiaohongshu.svg" alt="Xiaohongshu" width="154" height="44"></a>
+  <a href="mailto:2136568281@qq.com"><img src="assets/link-email.svg" alt="Email" width="99" height="44"></a>
 </p>

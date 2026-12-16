@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="99" height="44" viewBox="0 0 99 44" role="img" aria-labelledby="title">
+  <title id="title">Email</title>
+  <defs>
+    <path id="pill" d="M16 1h67v2h6v4h5v5h3v19h-3v5h-5v4h-6v3H16v-3h-6v-4H5v-5H2V12h3V7h5V3h6z"/>
+    <clipPath id="inside"><use href="#pill"/></clipPath>
+  </defs>
+  <use href="#pill" fill="#F3E8CC" stroke="#998453" stroke-width="2"/>
+  <g clip-path="url(#inside)">
+    <path fill="#CDB98B" d="M0 35h99v10H0z"/>
+    <path fill="#FFFBEB" opacity=".82" d="M14 3h71v2H14z"/>
+    <path fill="#EBD8AC" d="M1 5h39v30H1z"/>
+    <path fill="#FFFBEB" opacity=".46" d="M9 13h3v3H9zm1 15h4v3h-4zm24-17h3v3h-3zm0 19h3v3h-3zM84 13h3v3h-3zm3 10h3v3h-3z"/>
+    <g fill="none" stroke="#705829" stroke-width="1.8" stroke-linejoin="round"><path d="M15 13h18v14H15z"/><path d="m15 14 9 7 9-7"/></g>
+  </g>
+  <text x="48" y="27" fill="#4B391F" font-size="14" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Email</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="178" height="44" viewBox="0 0 178 44" role="img" aria-labelledby="title">
+  <title id="title">Personal Website</title>
+  <defs>
+    <path id="pill" d="M16 1h146v2h6v4h5v5h3v19h-3v5h-5v4h-6v3H16v-3h-6v-4H5v-5H2V12h3V7h5V3h6z"/>
+    <clipPath id="inside"><use href="#pill"/></clipPath>
+  </defs>
+  <use href="#pill" fill="#34582A" stroke="#1A3218" stroke-width="2"/>
+  <g clip-path="url(#inside)">
+    <path fill="#24411E" d="M0 35h178v10H0z"/>
+    <path fill="#A4D36D" opacity=".82" d="M14 3h150v2H14z"/>
+    <path fill="#25451F" d="M1 5h39v30H1z"/>
+    <path fill="#A4D36D" opacity=".46" d="M9 13h3v3H9zm1 15h4v3h-4zm24-17h3v3h-3zm0 19h3v3h-3zM163 13h3v3h-3zm3 10h3v3h-3z"/>
+    <g fill="none" stroke="#C9E987" stroke-width="1.55"><path d="M20 11h8v2h3v3h2v8h-2v3h-3v2h-8v-2h-3v-3h-2v-8h2v-3h3z"/><path d="M15 20h18m-9-9q-8 9 0 18m0-18q8 9 0 18"/></g>
+  </g>
+  <text x="48" y="27" fill="#F9FFE8" font-size="14" font-weight="700" font-family="system-ui, -apple-system, Segoe UI, sans-serif">Personal Website</text>
+</svg>
