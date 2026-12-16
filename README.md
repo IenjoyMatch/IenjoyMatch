@@ -12,6 +12,12 @@ I'm **IenjoyMatch**. I enjoy turning ideas into visuals, websites, and useful to
 - 🚶 I enjoy city walks and visiting historic sites.
 - 🏓 I play pickleball.
 
+### GitHub Overview
+
+<a href="https://github.com/IenjoyMatch?tab=overview#user-activity-overview">
+  <img src="assets/contribution-world.svg" alt="GitHub contributions in isometric blocks with a language breakdown, activity radar, stars, and forks." width="100%">
+</a>
+
 ### ⛏️ Projects
 
 <p>
