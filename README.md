@@ -12,13 +12,13 @@ I'm **IenjoyMatch**. I enjoy turning ideas into visuals, websites, and useful to
 - 🚶 I enjoy city walks and visiting historic sites.
 - 🏓 I play pickleball.
 
-## GitHub Overview
+## ![GitHub Overview](assets/heading-github-overview.svg)
 
 <a href="https://github.com/IenjoyMatch?tab=overview#user-activity-overview">
   <img src="assets/contribution-world.svg" alt="GitHub contributions in isometric blocks with a language breakdown, activity radar, stars, and forks." width="100%">
 </a>
 
-## Projects
+## ![Projects](assets/heading-projects.svg)
 
 <p>
   <a href="https://ienjoymatch.github.io/"><img src="assets/project-portfolio.svg" alt="Personal Website — Portfolio for visual design and web experiments" width="100%"></a>
@@ -27,7 +27,7 @@ I'm **IenjoyMatch**. I enjoy turning ideas into visuals, websites, and useful to
   <a href="https://github.com/IenjoyMatch/HDR-Screen-Test"><img src="assets/project-hdr.svg" alt="HDR Screen Test — Android app for HDR and SDR display testing" width="100%"></a>
 </p>
 
-## Find me
+## ![Find me](assets/heading-find-me.svg)
 
 <p>
   <a href="https://ienjoymatch.github.io/"><img src="assets/link-website.svg" alt="Personal Website" width="178" height="44"></a>

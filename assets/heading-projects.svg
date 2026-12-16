@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="44" viewBox="0 0 160 44" role="img" aria-labelledby="title">
+  <title id="title">Projects</title>
+  <style>
+    text { fill: #1f2328; font: 800 32px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -0.025em; }
+    @media (prefers-color-scheme: dark) { text { fill: #f0f6fc; } }
+  </style>
+  <text x="0" y="35">Projects</text>
+</svg>
