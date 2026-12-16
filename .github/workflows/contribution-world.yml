@@ -1,0 +1,44 @@
+name: Update contribution world
+
+on:
+  schedule:
+    - cron: '23 0 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/contribution-world.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contribution-world
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+
+      - uses: yoshi389111/github-profile-3d-contrib@7d95e7d4cdc028dd1e1cbd957d65f35efb12ae39 # v0.9.3
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          USERNAME: ${{ github.repository_owner }}
+
+      - name: Update contribution image
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest=profile-3d-contrib/profile-season-animate.svg
+          test -s "$latest"
+          cp "$latest" assets/contribution-world.svg
+          git add -- assets/contribution-world.svg
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh contribution world'
+          git push origin HEAD:main
