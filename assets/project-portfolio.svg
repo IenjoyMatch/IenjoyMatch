@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 174" role="img" aria-labelledby="title desc">
+  <title id="title">Personal Website</title>
+  <desc id="desc">Portfolio for visual design and web experiments.</desc>
+  <defs>
+    <pattern id="wood" width="80" height="30" patternUnits="userSpaceOnUse">
+      <path fill="#243b32" d="M0 0h80v30H0z"/><path fill="#2c483a" d="M0 0h80v4H0zM18 13h34v3H18zM61 21h19v3H61z"/>
+    </pattern>
+  </defs>
+  <path fill="url(#wood)" d="M0 10h10V0h1180v10h10v154h-10v10H10v-10H0z"/>
+  <path fill="#80b644" d="M10 0h1180v6H10z"/>
+  <g shape-rendering="crispEdges">
+    <path fill="#a4cb64" d="m89 35 51 23-51 27-51-27z"/>
+    <path fill="#98653e" d="m38 58 51 27v55l-51-27z"/>
+    <path fill="#705031" d="m89 85 51-27v55l-51 27z"/>
+    <path fill="#74a83c" d="m38 58 51 27v15l-18-10v5l-13-7v-5l-20-10z"/>
+    <path fill="#567f30" d="m89 85 51-27v15l-20 10v5l-13 7v-5l-18 10z"/>
+    <path fill="#8cb54a" d="m89 46 19 8-15 8-20-9zM68 58l13 6-13 7-12-7zM104 65l12 6-14 7-11-6z"/>
+    <path fill="#b48250" d="m48 92 12 6v8l-12-6zm20 17 10 5v7l-10-5z"/>
+    <path fill="#86603b" d="m119 92-12 6v8l12-6z"/>
+  </g>
+  <g font-family="system-ui, sans-serif">
+    <text x="173" y="75" fill="#f1fae4" font-weight="750" font-size="39">Personal Website</text>
+    <text x="173" y="120" fill="#c6dcb9" font-size="27">Portfolio for visual design and web experiments</text>
+  </g>
+  <path d="M1111 108l32-32m-24 0h24v24" fill="none" stroke="#d1ed91" stroke-width="5" stroke-linejoin="round"/>
+</svg>

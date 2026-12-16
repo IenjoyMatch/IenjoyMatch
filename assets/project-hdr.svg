@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 174" role="img" aria-labelledby="title desc">
+  <title id="title">HDR Screen Test</title>
+  <desc id="desc">Android app for HDR and SDR display testing.</desc>
+  <defs>
+    <pattern id="stone" width="68" height="42" patternUnits="userSpaceOnUse">
+      <path fill="#243747" d="M0 0h68v42H0z"/><path fill="#2b4051" d="M0 0h26v8H0zM43 8h25v9H43zM12 23h17v9H12zM46 31h22v11H46z"/>
+    </pattern>
+  </defs>
+  <path fill="url(#stone)" d="M0 10h10V0h1180v10h10v154h-10v10H10v-10H0z"/>
+  <path fill="#4ab49c" d="M10 0h1180v6H10z"/>
+  <g shape-rendering="crispEdges">
+    <path fill="#101e2c" d="M39 39h102v76H39zM74 115h32v20H74zM63 135h54v8H63z"/>
+    <path fill="#9ac8c8" d="M42 42h96v66H42z"/>
+    <path fill="#224965" d="M49 49h82v51H49z"/>
+    <path fill="#589bff" d="M56 78h14v15H56z"/><path fill="#4dccba" d="M74 71h14v22H74z"/>
+    <path fill="#ece376" d="M92 63h14v30H92z"/><path fill="#fff5b9" d="M110 55h14v38h-14z"/>
+  </g>
+  <g font-family="system-ui, sans-serif">
+    <text x="173" y="75" fill="#eff8ff" font-weight="750" font-size="39">HDR Screen Test</text>
+    <text x="173" y="120" fill="#b7d6df" font-size="27">Android app for HDR and SDR display testing</text>
+  </g>
+  <path d="M1111 108l32-32m-24 0h24v24" fill="none" stroke="#87e8d2" stroke-width="5" stroke-linejoin="round"/>
+</svg>
