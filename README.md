@@ -4,13 +4,13 @@
 
 <p align="center"><sub>3D+Code · Visual Design · Website · HDR Test · Public Transport · City Walk · Visiting Historic Sites · Pickleball</sub></p>
 
-I'm **IenjoyMatch**. I enjoy turning ideas into visuals, websites, and useful tools.
+**I’m IenjoyMatch.** I work across 3D, code, and visual design.
 
-- 🎨 I explore 3D, code, and visual design.
-- 🧱 I build websites and experiment with HDR display testing.
-- 🚆 I'm interested in public transport and how cities move.
-- 🚶 I enjoy city walks and visiting historic sites.
-- 🏓 I play pickleball.
+<p>
+  <img src="assets/intro-build.svg" width="96" height="30" align="absmiddle" alt="Build"> &nbsp; Websites and HDR display testing<br>
+  <img src="assets/intro-explore.svg" width="96" height="30" align="absmiddle" alt="Explore"> &nbsp; Public transport, city walks, and historic sites<br>
+  <img src="assets/intro-play.svg" width="96" height="30" align="absmiddle" alt="Play"> &nbsp; Pickleball
+</p>
 
 ## ![GitHub Overview](assets/heading-github-overview.svg)
 

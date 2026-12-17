@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="30" viewBox="0 0 96 30" role="img" aria-labelledby="title">
+  <title id="title">Play</title>
+  <path fill="#433526" stroke="#765e42" d="M4.5 2.5h87v3h3v19h-3v3h-87v-3h-3v-19h3z"/>
+  <path fill="#d0aa5a" d="M5 3h86v2H5z"/>
+  <g shape-rendering="crispEdges"><path fill="#f3ce86" d="M13 7h7v2h2v7h-2v2h-5v5h-4v-7H9V9h4z"/><path fill="#af7e46" d="M11 19h4v4h-4z"/><path fill="#aecf6c" d="M22 16h4v4h-4z"/></g>
+  <text x="33" y="20" fill="#fff3d6" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Play</text>
+</svg>

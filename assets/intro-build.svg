@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="30" viewBox="0 0 96 30" role="img" aria-labelledby="title">
+  <title id="title">Build</title>
+  <path fill="#233a2e" stroke="#45664d" d="M4.5 2.5h87v3h3v19h-3v3h-87v-3h-3v-19h3z"/>
+  <path fill="#84b74c" d="M5 3h86v2H5z"/>
+  <g shape-rendering="crispEdges"><path fill="#b9da73" d="m16 7 8 4-8 4-8-4z"/><path fill="#66973c" d="m8 11 8 4v8l-8-4z"/><path fill="#4f7733" d="m16 15 8-4v8l-8 4z"/><path fill="#946741" d="m8 15 8 4v4l-8-4z"/><path fill="#735235" d="m16 19 8-4v4l-8 4z"/></g>
+  <text x="33" y="20" fill="#eaf5df" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Build</text>
+</svg>

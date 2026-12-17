@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="30" viewBox="0 0 96 30" role="img" aria-labelledby="title">
+  <title id="title">Explore</title>
+  <path fill="#243747" stroke="#496879" d="M4.5 2.5h87v3h3v19h-3v3h-87v-3h-3v-19h3z"/>
+  <path fill="#60bdb1" d="M5 3h86v2H5z"/>
+  <g shape-rendering="crispEdges"><path fill="#aadad4" d="M11 7h10v2h2v10h-2v2h-2v2h-2v-2h-2v2h-2v-2h-2v-2H9V9h2z"/><path fill="#26475c" d="M12 10h8v5h-8zm0 7h2v2h-2zm6 0h2v2h-2z"/></g>
+  <text x="33" y="20" fill="#e7f4fb" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Explore</text>
+</svg>
