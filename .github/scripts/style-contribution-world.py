@@ -1,4 +1,4 @@
-"""Apply calendar-month colors and quicker animation to the generated chart."""
+"""Style the columns, animation, and summary of the generated chart."""
 
 import re
 import sys
@@ -25,6 +25,12 @@ BAR = re.compile(
 )
 OLD_COLORS = re.compile(r'^\.cont-(?:top|left|right)-p\d+-[0-4] \{[^{}]+\}\n?', re.MULTILINE)
 ANIMATION_TIMING = re.compile(r'(<animate(?:Transform)?\b[^>]*\bdur=)"3s"')
+TOTALS = re.compile(
+    r'<g><text\b[^>]*\bx="384"[^>]*>[^<]+</text>'
+    r'<text\b[^>]*>contributions</text>'
+    r'(?:<g\b[^>]*><path\b[^>]*></path></g>'
+    r'<text\b[^>]*>[^<]+<title>[^<]+</title></text>){2}'
+)
 
 
 def color_rules():
@@ -66,6 +72,58 @@ def scale_bar(bar, motion, fraction):
         height = f"{start_height + (end_height - start_height) * new_growth / growth:.2f}"
         face.set("height", height)
         height_animation.set("values", f"{start_height:g};{height}")
+
+
+def align_summary(svg):
+    match = TOTALS.search(svg)
+    if match is None:
+        raise ValueError("Expected contribution, star, and fork totals")
+
+    old = ElementTree.fromstring(f"{match[0]}</g>")
+    contributions, _, star, stars, fork, forks = old
+    activity_icon = ElementTree.Element("path", {
+        "d": "M1 5h3v3H1zM6 5h3v3H6zM11 5h3v3h-3z"
+             "M1 10h3v3H1zM6 10h3v3H6zM11 10h3v3h-3z",
+        "class": "fill-fg",
+    })
+    metrics = (
+        (404, contributions, "Contributions", activity_icon, "0 2 15 14"),
+        (570, stars, "Stars", star.find("path"), "0.5 0 15 15"),
+        (736, forks, "Forks", fork.find("path"), "2 0.75 12 14.5"),
+    )
+    summary = ElementTree.Element("g", {"id": "overview-totals"})
+
+    for center, count, label, path, view_box in metrics:
+        group = ElementTree.SubElement(summary, "g")
+        icon_size, gap = 22, 9
+        count_width = 16 * len(count.text)
+        left = center - (icon_size + gap + count_width) / 2
+        icon = ElementTree.SubElement(group, "svg", {
+            "x": f"{left:g}",
+            "y": "786",
+            "width": str(icon_size),
+            "height": str(icon_size),
+            "viewBox": view_box,
+        })
+        icon.append(path)
+        count.set("x", f"{left + icon_size + gap:g}")
+        count.set("y", "808")
+        count.set("text-anchor", "start")
+        count.set("style", "font-size: 28px; font-weight: bold; font-variant-numeric: tabular-nums;")
+        count.set("class", "fill-strong")
+        group.append(count)
+        ElementTree.SubElement(group, "text", {
+            "x": str(center),
+            "y": "836",
+            "class": "fill-weak",
+            "text-anchor": "middle",
+            "style": "font-size: 18px;",
+        }).text = label
+
+    # The generator keeps the date in the same group as the old totals.
+    return svg[:match.start()] + ElementTree.tostring(
+        summary, encoding="unicode", short_empty_elements=False
+    ) + "<g>" + svg[match.end():]
 
 
 def style_contribution_world(svg):
@@ -114,7 +172,8 @@ def style_contribution_world(svg):
     svg = "".join(output) + svg[cursor:]
     svg = OLD_COLORS.sub("", svg)
     svg = svg.replace("</style>", f"{color_rules()}\n</style>", 1)
-    return ANIMATION_TIMING.sub(rf'\g<1>"{GROWTH_DURATION}"', svg)
+    svg = ANIMATION_TIMING.sub(rf'\g<1>"{GROWTH_DURATION}"', svg)
+    return align_summary(svg)
 
 
 if __name__ == "__main__":
