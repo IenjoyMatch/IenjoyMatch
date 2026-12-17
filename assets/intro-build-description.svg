@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="313" height="29" viewBox="0 0 313 29" role="img" aria-labelledby="title">
+  <title id="title">Websites and HDR display testing</title>
+  <style>
+    text { fill: #1f2328; font: 19px system-ui, -apple-system, "Segoe UI", sans-serif; }
+    @media (prefers-color-scheme: dark) { text { fill: #f0f6fc; } }
+  </style>
+  <text x="0" y="21">Websites and HDR display testing</text>
+</svg>
