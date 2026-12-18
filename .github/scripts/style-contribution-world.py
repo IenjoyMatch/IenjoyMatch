@@ -1,8 +1,10 @@
-"""Style the columns, animation, and summary of the generated chart."""
+"""Style the columns, language chart, animation, and summary."""
 
+import json
 import re
 import sys
 from datetime import date, timedelta
+from math import tau
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -15,6 +17,15 @@ SHADE_THRESHOLDS = (0.25, 0.5, 0.75)
 EMPTY_COLORS = {"top": "#efefef", "left": "#c8c8c8", "right": "#a7a7a7"}
 GROWTH_DURATION = "1.15s"
 MAX_GROWTH = 72
+LANGUAGE_COLORS = {
+    "JavaScript": "#f1e05a",
+    "Dart": "#00b4ab",
+    "CSS": "#663399",
+    "HTML": "#e34c26",
+}
+OTHER_LANGUAGE_COLOR = "#a0a4ad"
+ADDITIONAL_LANGUAGE_COLOR = "#397eb5"
+MIN_ADDITIONAL_LANGUAGE_SHARE = 0.05
 
 DATE_RANGE = re.compile(r'>(\d{4}-\d{2}-\d{2}) / (\d{4}-\d{2}-\d{2})</text>')
 BAR = re.compile(
@@ -30,6 +41,12 @@ TOTALS = re.compile(
     r'<text\b[^>]*>contributions</text>'
     r'(?:<g\b[^>]*><path\b[^>]*></path></g>'
     r'<text\b[^>]*>[^<]+<title>[^<]+</title></text>){2}'
+)
+UPSTREAM_LANGUAGE_TRANSFORM = 'translate(40, 520)'
+UPSTREAM_LANGUAGE_CHART = re.compile(
+    rf'<g transform="{re.escape(UPSTREAM_LANGUAGE_TRANSFORM)}">'
+    r'<g\b[^>]*>.*?</g><g\b[^>]*>.*?</g></g>',
+    re.DOTALL,
 )
 
 
@@ -126,7 +143,103 @@ def align_summary(svg):
     ) + "<g>" + svg[match.end():]
 
 
-def style_contribution_world(svg):
+def draw_languages(language_bytes):
+    total = sum(language_bytes.values())
+    languages = [
+        (name, byte_count, color)
+        for name, color in LANGUAGE_COLORS.items()
+        if (byte_count := language_bytes.get(name, 0)) > 0
+    ]
+    remaining = sorted(
+        ((name, count) for name, count in language_bytes.items()
+         if name not in LANGUAGE_COLORS and count > 0),
+        key=lambda language: (-language[1], language[0]),
+    )
+    if remaining and remaining[0][1] / total >= MIN_ADDITIONAL_LANGUAGE_SHARE:
+        name, byte_count = remaining.pop(0)
+        languages.append((name, byte_count, ADDITIONAL_LANGUAGE_COLOR))
+
+    languages.sort(key=lambda language: -language[1])
+    other_bytes = sum(count for _, count in remaining)
+    if other_bytes:
+        languages.append(("Other", other_bytes, OTHER_LANGUAGE_COLOR))
+
+    group = ElementTree.Element("g", {
+        "id": "overview-languages",
+        "transform": UPSTREAM_LANGUAGE_TRANSFORM,
+        "role": "img",
+        "aria-labelledby": "languages-title languages-description",
+    })
+    ElementTree.SubElement(group, "title", {"id": "languages-title"}).text = "Languages"
+    description = ElementTree.SubElement(group, "desc", {"id": "languages-description"})
+    ElementTree.SubElement(group, "text", {
+        "x": "13", "y": "24", "class": "fill-strong",
+        "style": "font-size: 25px; font-weight: bold;",
+    }).text = "Languages"
+    if not languages:
+        description.text = "No language data in public repositories."
+        ElementTree.SubElement(group, "text", {
+            "x": "13", "y": "62", "fill": "#57606a", "font-size": "20",
+        }).text = "No language data"
+        return ElementTree.tostring(group, encoding="unicode")
+
+    circle = {"cx": "130", "cy": "145", "r": "87", "fill": "none", "stroke-width": "35"}
+    circumference = 87 * tau
+    start = 0
+    details = []
+    first_row = 152 - (len(languages) - 1) * 17
+    for index, (name, byte_count, color) in enumerate(languages):
+        share = byte_count / total
+        percentage = "<0.1%" if share < 0.001 else f"{share:.1%}"
+        if percentage == "100.0%" and byte_count != total:
+            percentage = ">99.9%"
+        details.append(f"{name} {percentage}")
+        length = share * circumference
+        gap = min(2.6, length / 3) if len(languages) > 1 else 0
+        segment = ElementTree.SubElement(group, "circle", {
+            **circle, "stroke": color, "transform": "rotate(-90 130 145)",
+            "stroke-dasharray": f"{length - gap:.6f} {circumference:.6f}",
+            "stroke-dashoffset": f"{-start - gap / 2:.6f}",
+        })
+        tooltip = f"{name} {percentage} · {byte_count:,} bytes"
+        if name == "Other":
+            breakdown = ", ".join(f"{language} {count:,} bytes" for language, count in remaining)
+            tooltip += f" ({breakdown})"
+        ElementTree.SubElement(segment, "title").text = tooltip
+        start += length
+
+        y = first_row + index * 34
+        ElementTree.SubElement(group, "circle", {
+            "cx": "258", "cy": str(y - 7), "r": "6", "fill": color,
+        })
+        label = ElementTree.SubElement(group, "text", {
+            "x": "274", "y": str(y), "class": "fill-fg", "font-size": "20",
+        })
+        label.text = name
+        if color == ADDITIONAL_LANGUAGE_COLOR and len(name) > 12:
+            label.set("textLength", "108")
+            label.set("lengthAdjust", "spacingAndGlyphs")
+        ElementTree.SubElement(group, "text", {
+            "x": "454", "y": str(y), "fill": "#57606a", "font-size": "20",
+            "text-anchor": "end", "style": "font-variant-numeric: tabular-nums;",
+        }).text = percentage
+
+    description.text = f"Share of code bytes across original public repositories. {', '.join(details)}."
+    return ElementTree.tostring(group, encoding="unicode", short_empty_elements=False)
+
+
+def replace_language_chart(svg, language_bytes):
+    chart = draw_languages(language_bytes)
+    svg, replaced = UPSTREAM_LANGUAGE_CHART.subn(lambda _: chart, svg, count=1)
+    if replaced:
+        return svg
+    if UPSTREAM_LANGUAGE_TRANSFORM in svg:
+        raise ValueError("Expected the upstream language chart")
+    # The generator omits the language chart when there are no contributions.
+    return svg.replace('<g id="overview-totals">', chart + '<g id="overview-totals">', 1)
+
+
+def style_contribution_world(svg, language_bytes):
     # The pinned generator writes one group per calendar day in chronological order.
     period = DATE_RANGE.search(svg)
     bars = list(BAR.finditer(svg))
@@ -173,10 +286,13 @@ def style_contribution_world(svg):
     svg = OLD_COLORS.sub("", svg)
     svg = svg.replace("</style>", f"{color_rules()}\n</style>", 1)
     svg = ANIMATION_TIMING.sub(rf'\g<1>"{GROWTH_DURATION}"', svg)
-    return align_summary(svg)
+    return replace_language_chart(align_summary(svg), language_bytes)
 
 
 if __name__ == "__main__":
-    source, destination = map(Path, sys.argv[1:])
-    styled_svg = style_contribution_world(source.read_text(encoding="utf-8"))
+    source, destination, languages = map(Path, sys.argv[1:])
+    styled_svg = style_contribution_world(
+        source.read_text(encoding="utf-8"),
+        json.loads(languages.read_text(encoding="utf-8")),
+    )
     destination.write_text(styled_svg, encoding="utf-8", newline="\n")

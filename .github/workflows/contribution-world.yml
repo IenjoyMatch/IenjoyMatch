@@ -31,11 +31,21 @@ jobs:
 
       - name: Update contribution image
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           latest=profile-3d-contrib/profile-season-animate.svg
           test -s "$latest"
-          python3 .github/scripts/style-contribution-world.py "$latest" assets/contribution-world.svg
+          languages=$(mktemp)
+          trap 'rm -f "$languages"' EXIT
+          gh api --paginate --slurp "users/$GITHUB_REPOSITORY_OWNER/repos?type=owner&per_page=100" |
+            jq -r '.[][] | select(.fork == false and .private == false) | .full_name' |
+            while IFS= read -r repository; do
+              gh api "repos/$repository/languages"
+            done |
+            jq -s 'reduce (.[] | to_entries[]) as $language ({}; .[$language.key] += $language.value)' > "$languages"
+          python3 .github/scripts/style-contribution-world.py "$latest" assets/contribution-world.svg "$languages"
           git add -- assets/contribution-world.svg
           if git diff --cached --quiet; then
             exit 0
