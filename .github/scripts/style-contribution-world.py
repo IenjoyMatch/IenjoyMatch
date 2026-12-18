@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from collections import Counter
 from datetime import date, timedelta
 from math import tau
 from pathlib import Path
@@ -24,6 +25,7 @@ LANGUAGE_COLORS = {
     "HTML": "#e34c26",
 }
 OTHER_LANGUAGE_COLOR = "#a0a4ad"
+OTHER_LANGUAGE = "Other"
 ADDITIONAL_LANGUAGE_COLOR = "#397eb5"
 MIN_ADDITIONAL_LANGUAGE_SHARE = 0.05
 
@@ -143,26 +145,48 @@ def align_summary(svg):
     ) + "<g>" + svg[match.end():]
 
 
-def draw_languages(language_bytes):
-    total = sum(language_bytes.values())
+def weight_languages_by_commits(contributions):
+    weights = Counter()
+    assigned_commits = 0
+    for entry in contributions["commitContributionsByRepository"]:
+        commits = entry["contributions"]["totalCount"]
+        languages = entry["repository"]["languages"]
+        if not commits or not languages or not languages["totalSize"]:
+            continue
+        assigned_commits += commits
+        total_size = languages["totalSize"]
+        recorded_size = 0
+        for language in languages["edges"]:
+            size = language["size"]
+            recorded_size += size
+            weights[language["node"]["name"]] += commits * size / total_size
+        weights[OTHER_LANGUAGE] += commits * (total_size - recorded_size) / total_size
+
+    # Activity without visible language data still counts in the total.
+    weights[OTHER_LANGUAGE] += max(contributions["totalCommitContributions"] - assigned_commits, 0)
+    return weights
+
+
+def draw_languages(language_weights):
+    total = sum(language_weights.values())
     languages = [
-        (name, byte_count, color)
+        (name, weight, color)
         for name, color in LANGUAGE_COLORS.items()
-        if (byte_count := language_bytes.get(name, 0)) > 0
+        if (weight := language_weights.get(name, 0)) > 0
     ]
     remaining = sorted(
-        ((name, count) for name, count in language_bytes.items()
-         if name not in LANGUAGE_COLORS and count > 0),
+        ((name, weight) for name, weight in language_weights.items()
+         if name not in LANGUAGE_COLORS and name != OTHER_LANGUAGE and weight > 0),
         key=lambda language: (-language[1], language[0]),
     )
     if remaining and remaining[0][1] / total >= MIN_ADDITIONAL_LANGUAGE_SHARE:
-        name, byte_count = remaining.pop(0)
-        languages.append((name, byte_count, ADDITIONAL_LANGUAGE_COLOR))
+        name, weight = remaining.pop(0)
+        languages.append((name, weight, ADDITIONAL_LANGUAGE_COLOR))
 
     languages.sort(key=lambda language: -language[1])
-    other_bytes = sum(count for _, count in remaining)
-    if other_bytes:
-        languages.append(("Other", other_bytes, OTHER_LANGUAGE_COLOR))
+    other_weight = language_weights.get(OTHER_LANGUAGE, 0) + sum(weight for _, weight in remaining)
+    if other_weight:
+        languages.append((OTHER_LANGUAGE, other_weight, OTHER_LANGUAGE_COLOR))
 
     group = ElementTree.Element("g", {
         "id": "overview-languages",
@@ -177,7 +201,7 @@ def draw_languages(language_bytes):
         "style": "font-size: 25px; font-weight: bold;",
     }).text = "Languages"
     if not languages:
-        description.text = "No language data in public repositories."
+        description.text = "No commit activity in the chart period."
         ElementTree.SubElement(group, "text", {
             "x": "13", "y": "62", "fill": "#57606a", "font-size": "20",
         }).text = "No language data"
@@ -188,10 +212,10 @@ def draw_languages(language_bytes):
     start = 0
     details = []
     first_row = 152 - (len(languages) - 1) * 17
-    for index, (name, byte_count, color) in enumerate(languages):
-        share = byte_count / total
+    for index, (name, weight, color) in enumerate(languages):
+        share = weight / total
         percentage = "<0.1%" if share < 0.001 else f"{share:.1%}"
-        if percentage == "100.0%" and byte_count != total:
+        if percentage == "100.0%" and len(languages) > 1:
             percentage = ">99.9%"
         details.append(f"{name} {percentage}")
         length = share * circumference
@@ -201,11 +225,7 @@ def draw_languages(language_bytes):
             "stroke-dasharray": f"{length - gap:.6f} {circumference:.6f}",
             "stroke-dashoffset": f"{-start - gap / 2:.6f}",
         })
-        tooltip = f"{name} {percentage} · {byte_count:,} bytes"
-        if name == "Other":
-            breakdown = ", ".join(f"{language} {count:,} bytes" for language, count in remaining)
-            tooltip += f" ({breakdown})"
-        ElementTree.SubElement(segment, "title").text = tooltip
+        ElementTree.SubElement(segment, "title").text = f"{name} {percentage} of commit-weighted activity"
         start += length
 
         y = first_row + index * 34
@@ -224,12 +244,16 @@ def draw_languages(language_bytes):
             "text-anchor": "end", "style": "font-variant-numeric: tabular-nums;",
         }).text = percentage
 
-    description.text = f"Share of code bytes across original public repositories. {', '.join(details)}."
+    description.text = (
+        "Language estimates weighted by repository commit activity. "
+        "Each public repository's weight is split by its language mix. "
+        f"{', '.join(details)}."
+    )
     return ElementTree.tostring(group, encoding="unicode", short_empty_elements=False)
 
 
-def replace_language_chart(svg, language_bytes):
-    chart = draw_languages(language_bytes)
+def replace_language_chart(svg, language_weights):
+    chart = draw_languages(language_weights)
     svg, replaced = UPSTREAM_LANGUAGE_CHART.subn(lambda _: chart, svg, count=1)
     if replaced:
         return svg
@@ -239,7 +263,7 @@ def replace_language_chart(svg, language_bytes):
     return svg.replace('<g id="overview-totals">', chart + '<g id="overview-totals">', 1)
 
 
-def style_contribution_world(svg, language_bytes):
+def style_contribution_world(svg, language_weights):
     # The pinned generator writes one group per calendar day in chronological order.
     period = DATE_RANGE.search(svg)
     bars = list(BAR.finditer(svg))
@@ -286,13 +310,13 @@ def style_contribution_world(svg, language_bytes):
     svg = OLD_COLORS.sub("", svg)
     svg = svg.replace("</style>", f"{color_rules()}\n</style>", 1)
     svg = ANIMATION_TIMING.sub(rf'\g<1>"{GROWTH_DURATION}"', svg)
-    return replace_language_chart(align_summary(svg), language_bytes)
+    return replace_language_chart(align_summary(svg), language_weights)
 
 
 if __name__ == "__main__":
-    source, destination, languages = map(Path, sys.argv[1:])
+    source, destination, contributions = map(Path, sys.argv[1:])
     styled_svg = style_contribution_world(
         source.read_text(encoding="utf-8"),
-        json.loads(languages.read_text(encoding="utf-8")),
+        weight_languages_by_commits(json.loads(contributions.read_text(encoding="utf-8"))),
     )
     destination.write_text(styled_svg, encoding="utf-8", newline="\n")

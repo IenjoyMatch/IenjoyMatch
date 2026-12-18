@@ -37,15 +37,35 @@ jobs:
           set -euo pipefail
           latest=profile-3d-contrib/profile-season-animate.svg
           test -s "$latest"
-          languages=$(mktemp)
-          trap 'rm -f "$languages"' EXIT
-          gh api --paginate --slurp "users/$GITHUB_REPOSITORY_OWNER/repos?type=owner&per_page=100" |
-            jq -r '.[][] | select(.fork == false and .private == false) | .full_name' |
-            while IFS= read -r repository; do
-              gh api "repos/$repository/languages"
-            done |
-            jq -s 'reduce (.[] | to_entries[]) as $language ({}; .[$language.key] += $language.value)' > "$languages"
-          python3 .github/scripts/style-contribution-world.py "$latest" assets/contribution-world.svg "$languages"
+          contributions=$(mktemp)
+          trap 'rm -f "$contributions"' EXIT
+          gh api graphql -f login="$GITHUB_REPOSITORY_OWNER" -f query='
+            query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  totalCommitContributions
+                  commitContributionsByRepository(maxRepositories: 100) {
+                    contributions { totalCount }
+                    repository {
+                      owner { login }
+                      visibility
+                      isFork
+                      languages(first: 100, orderBy: {field: SIZE, direction: DESC}) {
+                        totalSize
+                        edges { size node { name } }
+                      }
+                    }
+                  }
+                }
+              }
+            }' |
+            jq -e --arg owner "$GITHUB_REPOSITORY_OWNER" '
+              .data.user.contributionsCollection
+              | .commitContributionsByRepository |= map(select(
+                  (.repository.owner.login | ascii_downcase) == ($owner | ascii_downcase)
+                  and .repository.visibility == "PUBLIC" and (.repository.isFork | not)
+                ))' > "$contributions"
+          python3 .github/scripts/style-contribution-world.py "$latest" assets/contribution-world.svg "$contributions"
           git add -- assets/contribution-world.svg
           if git diff --cached --quiet; then
             exit 0
