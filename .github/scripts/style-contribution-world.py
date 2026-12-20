@@ -26,6 +26,8 @@ LANGUAGE_COLORS = {
 }
 OTHER_LANGUAGE_COLOR = "#a0a4ad"
 OTHER_LANGUAGE = "Other"
+UNCLASSIFIED_LANGUAGE = "Unclassified"
+UNCLASSIFIED_LANGUAGE_COLOR = "#566074"
 ADDITIONAL_LANGUAGE_COLOR = "#397eb5"
 MIN_ADDITIONAL_LANGUAGE_SHARE = 0.05
 
@@ -160,11 +162,23 @@ def weight_languages_by_commits(contributions):
             size = language["size"]
             recorded_size += size
             weights[language["node"]["name"]] += commits * size / total_size
-        weights[OTHER_LANGUAGE] += commits * (total_size - recorded_size) / total_size
+        weights[UNCLASSIFIED_LANGUAGE] += commits * (total_size - recorded_size) / total_size
 
     # Activity without visible language data still counts in the total.
-    weights[OTHER_LANGUAGE] += max(contributions["totalCommitContributions"] - assigned_commits, 0)
+    weights[UNCLASSIFIED_LANGUAGE] += max(
+        contributions["totalCommitContributions"] - assigned_commits, 0
+    )
     return weights
+
+
+def format_language_share(weight, total):
+    share = weight / total
+    percentage = f"{share:.1%}"
+    if share < 0.001:
+        return "<0.1%"
+    if percentage == "100.0%" and weight < total:
+        return ">99.9%"
+    return percentage
 
 
 def draw_languages(language_weights):
@@ -176,7 +190,7 @@ def draw_languages(language_weights):
     ]
     remaining = sorted(
         ((name, weight) for name, weight in language_weights.items()
-         if name not in LANGUAGE_COLORS and name != OTHER_LANGUAGE and weight > 0),
+         if name not in LANGUAGE_COLORS and name != UNCLASSIFIED_LANGUAGE and weight > 0),
         key=lambda language: (-language[1], language[0]),
     )
     if remaining and remaining[0][1] / total >= MIN_ADDITIONAL_LANGUAGE_SHARE:
@@ -184,9 +198,12 @@ def draw_languages(language_weights):
         languages.append((name, weight, ADDITIONAL_LANGUAGE_COLOR))
 
     languages.sort(key=lambda language: -language[1])
-    other_weight = language_weights.get(OTHER_LANGUAGE, 0) + sum(weight for _, weight in remaining)
+    other_weight = sum(weight for _, weight in remaining)
     if other_weight:
         languages.append((OTHER_LANGUAGE, other_weight, OTHER_LANGUAGE_COLOR))
+    unclassified = language_weights.get(UNCLASSIFIED_LANGUAGE, 0)
+    if unclassified:
+        languages.append((UNCLASSIFIED_LANGUAGE, unclassified, UNCLASSIFIED_LANGUAGE_COLOR))
 
     group = ElementTree.Element("g", {
         "id": "overview-languages",
@@ -211,13 +228,24 @@ def draw_languages(language_weights):
     circumference = 87 * tau
     start = 0
     details = []
-    first_row = 152 - (len(languages) - 1) * 17
+    row_spacing = 30 if len(languages) > 6 else 34
+    first_row = 152 - (len(languages) - 1) * row_spacing // 2
+    breakdown_notes = {}
+    if other_weight:
+        breakdown_notes[OTHER_LANGUAGE] = ", ".join(
+            f"{name} {format_language_share(weight, total)}" for name, weight in remaining
+        )
+    if unclassified:
+        breakdown_notes[UNCLASSIFIED_LANGUAGE] = (
+            f"{unclassified:,.4g} of {total:,.4g} weighted commits with no attributed language"
+        )
     for index, (name, weight, color) in enumerate(languages):
         share = weight / total
-        percentage = "<0.1%" if share < 0.001 else f"{share:.1%}"
-        if percentage == "100.0%" and len(languages) > 1:
-            percentage = ">99.9%"
-        details.append(f"{name} {percentage}")
+        percentage = format_language_share(weight, total)
+        detail = f"{name} {percentage}"
+        if name in breakdown_notes:
+            detail += f" ({breakdown_notes[name]})"
+        details.append(detail)
         length = share * circumference
         gap = min(2.6, length / 3) if len(languages) > 1 else 0
         segment = ElementTree.SubElement(group, "circle", {
@@ -225,10 +253,10 @@ def draw_languages(language_weights):
             "stroke-dasharray": f"{length - gap:.6f} {circumference:.6f}",
             "stroke-dashoffset": f"{-start - gap / 2:.6f}",
         })
-        ElementTree.SubElement(segment, "title").text = f"{name} {percentage} of commit-weighted activity"
+        ElementTree.SubElement(segment, "title").text = detail
         start += length
 
-        y = first_row + index * 34
+        y = first_row + index * row_spacing
         ElementTree.SubElement(group, "circle", {
             "cx": "258", "cy": str(y - 7), "r": "6", "fill": color,
         })
